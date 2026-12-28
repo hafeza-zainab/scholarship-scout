@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholarship Scout</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./script.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="shell"><span class="brand-mark" aria-hidden="true">S</span> Scholarship Scout</div></header>
+  <main class="shell">
+    <div class="intro"><p class="eyebrow">Student workspace</p><h1>Understand a scholarship posting</h1>
+      <p>Compare the words in a posting with your profile. Read each quoted line and confirm requirements with the provider.</p></div>
+    <section aria-labelledby="profile-heading">
+      <h2 id="profile-heading">1. Your profile</h2>
+      <div class="profile-grid">
+        <label>Country <input id="country" maxlength="100" placeholder="e.g. Canada"></label>
+        <label>Course <input id="course" maxlength="100" placeholder="e.g. Nursing"></label>
+        <label>Year <input id="year" maxlength="100" placeholder="e.g. 2"></label>
+      </div>
+    </section>
+    <section aria-labelledby="posting-heading">
+      <h2 id="posting-heading">2. Posting</h2>
+      <p>Pasted text and your profile are sent to your chosen AI provider when you use the assistant.</p>
+      <label for="posting">Scholarship posting</label>
+      <textarea id="posting" maxlength="8000" rows="9" placeholder="Paste the full posting here"></textarea>
+      <label>Scholarship name (optional) <input id="scholarship-title" maxlength="160"></label>
+      <div class="actions"><button id="analyze">Check posting</button><button id="sample" class="secondary">Load sample posting</button></div>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="results-heading"><h2 id="results-heading">3. Results</h2><div id="results-content"></div></section>
+    <section aria-labelledby="saved-heading"><h2 id="saved-heading">4. Saved scholarships</h2><div id="saved-content"></div>
+      <button id="clear" class="secondary">Clear my data</button>
+    </section>
+  </main>
+</body>
+</html>

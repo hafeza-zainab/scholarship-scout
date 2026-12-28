@@ -1,0 +1,78 @@
+export const fields = ["country", "course", "year"];
+export const sample = `Harborlight Study Award (fictional)
+Country: Canada or Kenya
+Course: Nursing or Public Health
+Year: 2 or 3
+Additional requirement: Demonstrate community leadership
+Deadline: 2027-04-30
+Documents: Transcript; Personal statement; Reference letter`;
+
+const normalized = s => String(s ?? "").trim().replace(/\s+/g, " ");
+const fold = s => normalized(s).toLowerCase();
+const fail = reason => ({ok:false, reason});
+export function hasQuote(text, quote) {
+  return typeof quote === "string" && !!normalized(quote) && normalized(text).includes(normalized(quote));
+}
+export function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === value;
+}
+export function checkEligibility(profile, text, criteria = []) {
+  if (!Array.isArray(criteria) || criteria.length > 100) return fail("Provide a list of criteria.");
+  const verdicts = [];
+  for (const c of criteria) {
+    if (!c || ![...fields,"other"].includes(c.field) || !["allowed","excluded"].includes(c.rule) ||
+        !Array.isArray(c.values) || c.values.some(v => typeof v !== "string" || !v.trim()) ||
+        !hasQuote(text,c.quote)) return fail("A criterion is invalid or its quote is absent from the posting.");
+    const value = fold(profile?.[c.field]);
+    const values = c.values.map(fold);
+    const grounded = values.length > 0 && values.every(v => fold(c.quote).includes(v));
+    const clear = c.field !== "other" && value && grounded &&
+      !/\b(eligible unless|except|unless|approximately|prefer|preferred|normally|may|might)\b/i.test(c.quote);
+    const match = values.includes(value);
+    const verdict = !clear ? "Unknown" :
+      (c.rule === "allowed" ? match : !match) ? "Matches" : "Does not match";
+    verdicts.push({...c, values:[...c.values], verdict});
+  }
+  for (const field of fields) {
+    if (!verdicts.some(v => v.field === field)) verdicts.push({
+      field, rule:"allowed", values:[], quote:"", verdict:"Unknown"
+    });
+  }
+  return {ok:true, verdicts};
+}
+
+// Conservative line-based extraction for the offline page. Unrecognized text needs review.
+export function extractPosting(text) {
+  const criteria = [], documents = [];
+  let deadline = null;
+  for (const line of String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)) {
+    const m = /^(country|course|year|additional requirement|other)\s*:\s*(.+)$/i.exec(line);
+    if (m) {
+      const field = fields.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : "other";
+      const excluded = /^excluded\s+/i.test(m[2]);
+      const body = m[2].replace(/^(allowed|excluded)\s+/i,"");
+      criteria.push({field,rule:excluded?"excluded":"allowed",
+        values:body.split(/\s+or\s+|\s*,\s*/i).map(s=>s.trim()).filter(Boolean),quote:line});
+    }
+    const d = /^deadline\s*:\s*(\d{4}-\d{2}-\d{2})\s*$/i.exec(line);
+    if (d && validDate(d[1])) deadline = {date:d[1],quote:line};
+    const docs = /^documents\s*:\s*(.+)$/i.exec(line);
+    if (docs) for (const name of docs[1].split(";").map(s=>s.trim()).filter(Boolean))
+      documents.push({name,quote:line});
+  }
+  return {criteria,deadline,documents};
+}
+export function validateMetadata(text, deadline, documents) {
+  if (deadline && (!validDate(deadline.date) || !hasQuote(text,deadline.quote) ||
+      !deadline.quote.includes(deadline.date))) return fail("Deadline needs a valid ISO date and its posting quote.");
+  if (!Array.isArray(documents) || documents.length > 100) return fail("Invalid document list.");
+  const names = new Set();
+  for (const d of documents) {
+    if (!d || typeof d.name !== "string" || !d.name.trim() || !hasQuote(text,d.quote) ||
+        !fold(d.quote).includes(fold(d.name)) || names.has(fold(d.name))) return fail("Each distinct document needs its posting quote.");
+    names.add(fold(d.name));
+  }
+  return {ok:true};
+}
