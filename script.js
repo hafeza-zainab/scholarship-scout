@@ -135,6 +135,14 @@ if (typeof document!=="undefined") {
     const results=$("results-content");results.replaceChildren();
     if (p.result) {
       results.append(verdictList(p.result.verdicts),el("p","Read each quoted line and confirm with the provider."));
+      results.append(el("h3","Deadline"),el("p",p.result.deadline?.date||"Unknown"));
+      if(p.result.deadline) results.append(el("blockquote",p.result.deadline.quote));
+      results.append(el("h3","Required documents"));
+      const docs=el("ul");
+      for(const d of p.result.documents) {
+        const row=el("li",d.name);row.append(el("blockquote",d.quote));docs.append(row);
+      }
+      results.append(p.result.documents.length?docs:el("p","No documents identified. Confirm with the provider."));
       const save=el("button","Save scholarship");
       save.onclick=()=>perform("add_scholarship",{title:$("scholarship-title").value.trim()||p.text.split(/\r?\n/)[0].slice(0,160),
         criteria:p.result.criteria,deadline:p.result.deadline,documents:p.result.documents,expectedVersion:p.version});
