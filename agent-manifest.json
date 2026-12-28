@@ -1,0 +1,73 @@
+{
+  "brand": "Scholarship Scout Assistant",
+  "networks": [
+    {
+      "name": "scholarship_scout",
+      "front_man": "planner",
+      "hocon": "./scholarship_scout.network.json",
+      "description": "Compare a pasted posting with your profile and manage saved notes.",
+      "tags": [
+        "education"
+      ],
+      "sample_queries": [
+        "Check this posting",
+        "Save this scholarship",
+        "What documents are missing?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "scholarship_scout",
+    "front_man": "planner",
+    "available": false,
+    "reason": "Static site without an MCP server."
+  },
+  "theme": {
+    "primary": "#205b55"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_scout_state",
+      "check_eligibility",
+      "add_scholarship",
+      "mark_document_ready",
+      "set_deadline"
+    ]
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "scholarship_scout",
+        "front_man": "planner",
+        "aliases": [
+          "scholarship_scout",
+          "planner"
+        ],
+        "url": "scholarship_scout"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

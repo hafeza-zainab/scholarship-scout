@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "scholarship_scout"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

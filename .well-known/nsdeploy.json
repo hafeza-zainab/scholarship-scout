@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "scholarship_scout",
+      "front_man": "planner",
+      "aliases": [
+        "scholarship_scout",
+        "planner"
+      ],
+      "url": "scholarship_scout"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

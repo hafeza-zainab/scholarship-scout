@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "scholarship_scout",
+  "front_man": "planner",
+  "available": false,
+  "reason": "Static site without an MCP server."
+}
