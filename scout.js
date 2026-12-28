@@ -18,6 +18,29 @@ export function validDate(value) {
   const date = new Date(value + "T00:00:00Z");
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === value;
 }
+// Accept a deliberately small grammar. Everything else needs a human review.
+// Parsing the full line also prevents a model from quoting only a positive fragment.
+function parseRule(line) {
+  const patterns = [
+    [/^(country|course|year)\s*:\s*(?:(allowed|excluded)\s+)?(.+?)\.?$/i, m=>[m[1],m[2]||"allowed",m[3]]],
+    [/^(?:Applicants must be citizens of|Open to citizens of) (.+?)\.?$/i, m=>["country","allowed",m[1]]],
+    [/^Applicants from (.+?) are excluded\.?$/i, m=>["country","excluded",m[1]]],
+    [/^(?:Applicants must study|Students must be studying) (.+?)\.?$/i, m=>["course","allowed",m[1]]],
+    [/^(?:Applicants must be in|Students must be in) year (\d+(?:\s+or\s+\d+)*)\.?$/i, m=>["year","allowed",m[1]]]
+  ];
+  for (const [pattern,unpack] of patterns) {
+    const match=pattern.exec(normalized(line));
+    if (!match) continue;
+    const [field,rule,body]=unpack(match).map(fold);
+    if (/\b(?:no|not|never|without|with|except|exception|unless|only|above|below|higher|lower|least|most|minimum|maximum|more|less|than|between|through|to|and|if|when|may|might|prefer|preferred|normally|either|both|including|excluding|eligible|must|requires|requirement|gpa|unless|approximately)\b|[;&:!?/()–—]|\d\s*-\s*\d/i.test(body)) return null;
+    const values=body.split(/\s+or\s+|\s*,\s*/);
+    if (!values.length || values.some(v=>!(/^[\p{L}\p{N}][\p{L}\p{N} '\-]*$/u.test(v))) ||
+        (field==="year" && values.some(v=>!/^\d+$/.test(v))) ||
+        (field!=="year" && /\d/.test(body))) return null;
+    return {field,rule,values};
+  }
+  return null;
+}
 export function checkEligibility(profile, text, criteria = []) {
   if (!Array.isArray(criteria) || criteria.length > 100) return fail("Provide a list of criteria.");
   const verdicts = [];
@@ -27,9 +50,13 @@ export function checkEligibility(profile, text, criteria = []) {
         !hasQuote(text,c.quote)) return fail("A criterion is invalid or its quote is absent from the posting.");
     const value = fold(profile?.[c.field]);
     const values = c.values.map(fold);
-    const grounded = values.length > 0 && values.every(v => fold(c.quote).includes(v));
-    const clear = c.field !== "other" && value && grounded &&
-      !/\b(eligible unless|except|unless|approximately|prefer|preferred|normally|may|might)\b/i.test(c.quote);
+    const fullLine=String(text).split(/\r?\n/).some(line=>normalized(line)===normalized(c.quote));
+    const parsed=fullLine?parseRule(c.quote):null;
+    const grounded=parsed && parsed.field===c.field && parsed.rule===c.rule &&
+      values.length===parsed.values.length && values.every(v=>parsed.values.includes(v)) &&
+      new Set(values).size===values.length;
+    const sameField=criteria.filter(other=>other?.field===c.field).length;
+    const clear = c.field !== "other" && value && grounded && sameField===1;
     const match = values.includes(value);
     const verdict = !clear ? "Unknown" :
       (c.rule === "allowed" ? match : !match) ? "Matches" : "Does not match";
