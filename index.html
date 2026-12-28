@@ -14,8 +14,14 @@
   <header class="masthead"><div class="shell masthead-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">S</span> Scholarship Scout</div><a href="#assistant">AI assistant</a></div></header>
   <main class="shell">
     <div class="intro"><p class="eyebrow">Student workspace</p><h1>Understand a scholarship posting</h1>
-      <p>Compare the words in a posting with your profile. Read each quoted line and confirm requirements with the provider.</p></div>
-    <section aria-labelledby="profile-heading">
+      <p>Compare the words in a posting with your profile. Read each quoted line and confirm requirements with the provider.</p>
+      <nav class="steps" aria-label="Three steps">
+        <a href="#profile"><span>01</span> Add your profile</a>
+        <a href="#posting-section"><span>02</span> Paste a posting</a>
+        <a href="#results"><span>03</span> Review the quotes</a>
+      </nav>
+    </div>
+    <section id="profile" aria-labelledby="profile-heading">
       <h2 id="profile-heading">1. Your profile</h2>
       <div class="profile-grid">
         <label>Country <input id="country" maxlength="100" placeholder="e.g. Canada"></label>
@@ -23,7 +29,7 @@
         <label>Year <input id="year" maxlength="100" placeholder="e.g. 2"></label>
       </div>
     </section>
-    <section aria-labelledby="posting-heading">
+    <section id="posting-section" aria-labelledby="posting-heading">
       <h2 id="posting-heading">2. Posting</h2>
       <p>Pasted text and your profile are sent to your chosen AI provider when you use the assistant.</p>
       <label for="posting">Scholarship posting</label>
@@ -32,7 +38,7 @@
       <div class="actions"><button id="analyze">Check posting</button><button id="sample" class="secondary">Load sample posting</button></div>
       <p id="notice" role="status" aria-live="polite"></p>
     </section>
-    <section aria-labelledby="results-heading"><h2 id="results-heading">3. Results</h2><div id="results-content"></div></section>
+    <section id="results" aria-labelledby="results-heading"><h2 id="results-heading">3. Results</h2><div id="results-content"></div></section>
     <section aria-labelledby="saved-heading"><h2 id="saved-heading">4. Saved scholarships</h2><div id="saved-content"></div>
       <button id="clear" class="secondary">Clear my data</button>
     </section>
