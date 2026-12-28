@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scholarship Scout</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
   <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="agent-manifest" href="./agent-manifest.json">
 </head>
 <body>
-  <header class="masthead"><div class="shell"><span class="brand-mark" aria-hidden="true">S</span> Scholarship Scout</div></header>
+  <header class="masthead"><div class="shell masthead-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">S</span> Scholarship Scout</div><a href="#assistant">AI assistant</a></div></header>
   <main class="shell">
     <div class="intro"><p class="eyebrow">Student workspace</p><h1>Understand a scholarship posting</h1>
       <p>Compare the words in a posting with your profile. Read each quoted line and confirm requirements with the provider.</p></div>
@@ -32,6 +35,20 @@
     <section aria-labelledby="results-heading"><h2 id="results-heading">3. Results</h2><div id="results-content"></div></section>
     <section aria-labelledby="saved-heading"><h2 id="saved-heading">4. Saved scholarships</h2><div id="saved-content"></div>
       <button id="clear" class="secondary">Clear my data</button>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Scholarship Scout</h2>
+      <p>Use your own AI provider to extract quoted requirements and manage your saved reviews.</p>
+      <p class="assistant-note">Your messages, pasted text and profile can be sent to the AI provider you choose. Confirm requirements with the scholarship provider.</p>
+      <p id="assistant-status" role="status">Connecting the assistant. You can use the page directly if it does not load.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
     </section>
   </main>
 </body>

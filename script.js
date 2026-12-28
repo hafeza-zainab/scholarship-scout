@@ -152,7 +152,15 @@ if (typeof document!=="undefined") {
         box.onchange=()=>{box.checked=d.ready;perform("mark_document_ready",{id:item.id,index,ready:!d.ready});};
         label.append(box,document.createTextNode(" "+d.name));row.append(label,el("blockquote",d.quote));list.append(row);
       });
-      card.append(el("h4","Document checklist"),list);saved.append(card);
+      card.append(el("h4","Document checklist"),list);
+      const edit=el("details"),summary=el("summary","Update deadline"),form=el("form");
+      const dateLabel=el("label","Date"),date=el("input");date.type="date";date.required=true;date.value=item.deadline?.date||"";
+      const quoteLabel=el("label","Exact line from saved posting"),quote=el("textarea");quote.required=true;quote.value=item.deadline?.quote||"";
+      dateLabel.append(date);quoteLabel.append(quote);
+      const submit=el("button","Review deadline");submit.type="submit";
+      form.append(dateLabel,quoteLabel,submit);
+      form.onsubmit=e=>{e.preventDefault();perform("set_deadline",{id:item.id,date:date.value,quote:quote.value});};
+      edit.append(summary,form);card.append(edit);saved.append(card);
     }
   }
   App.page=new ScoutPage(window.localStorage,render);
