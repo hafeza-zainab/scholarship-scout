@@ -10,6 +10,9 @@ Documents: Transcript; Personal statement; Reference letter`;
 const normalized = s => String(s ?? "").trim().replace(/\s+/g, " ");
 const fold = s => normalized(s).toLowerCase();
 const fail = reason => ({ok:false, reason});
+function postingUnits(text) {
+  return String(text).split(/\r?\n/).flatMap(line=>line.trim().split(/(?<=[.!?])\s+/)).filter(Boolean);
+}
 export function hasQuote(text, quote) {
   return typeof quote === "string" && !!normalized(quote) && normalized(text).includes(normalized(quote));
 }
@@ -50,7 +53,7 @@ export function checkEligibility(profile, text, criteria = []) {
         !hasQuote(text,c.quote)) return fail("A criterion is invalid or its quote is absent from the posting.");
     const value = fold(profile?.[c.field]);
     const values = c.values.map(fold);
-    const fullLine=String(text).split(/\r?\n/).some(line=>normalized(line)===normalized(c.quote));
+    const fullLine=postingUnits(text).some(line=>normalized(line)===normalized(c.quote));
     const parsed=fullLine?parseRule(c.quote):null;
     const grounded=parsed && parsed.field===c.field && parsed.rule===c.rule &&
       values.length===parsed.values.length && values.every(v=>parsed.values.includes(v)) &&
@@ -74,7 +77,7 @@ export function checkEligibility(profile, text, criteria = []) {
 export function extractPosting(text) {
   const criteria = [], documents = [];
   let deadline = null;
-  for (const line of String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean)) {
+  for (const line of postingUnits(text)) {
     const m = /^(country|course|year|additional requirement|other)\s*:\s*(.+)$/i.exec(line);
     if (m) {
       const field = fields.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : "other";
@@ -99,10 +102,10 @@ export function extractPosting(text) {
         }
       }
     }
-    const d = /^(?:application )?deadline\s*:\s*(\d{4}-\d{2}-\d{2})\s*$/i.exec(line);
+    const d = /^(?:(?:application )?deadline\s*:\s*|Applications close on )(\d{4}-\d{2}-\d{2})\.?$/i.exec(line);
     if (d && validDate(d[1])) deadline = {date:d[1],quote:line};
-    const docs = /^(?:required )?documents\s*:\s*(.+)$/i.exec(line);
-    if (docs) for (const name of docs[1].split(";").map(s=>s.trim()).filter(Boolean))
+    const docs = /^(?:(?:required )?documents\s*:\s*|The required documents are )(.+?)\.?$/i.exec(line);
+    if (docs) for (const name of docs[1].split(/;|,\s*|\s+and\s+/i).map(s=>s.trim()).filter(Boolean))
       documents.push({name,quote:line});
   }
   return {criteria,deadline,documents};
