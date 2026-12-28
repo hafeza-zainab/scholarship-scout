@@ -107,6 +107,31 @@ test("declining irreversible actions leaves state unchanged",async()=>{
   const accepted=await call("add_scholarship",args(p),async()=>true);
   assert.equal(accepted.result.ok,true);assert.equal(p.saved.length,1);
 });
+test("all irreversible actions decline cleanly and show readable confirmation details",async()=>{
+  const p=setup();
+  p.setText(sample+"\nUpdated deadline: 2027-05-01");p.analyze();
+  async function exercise(name,a,expected) {
+    const dialog=AssistantMount.dialogContent({action:name,arguments:a,origin:scope.base,effect:"irreversible"});
+    assert.equal(dialog.details.Destination,"Saved in this browser");
+    for(const [label,value] of Object.entries(expected)) assert.equal(dialog.details[label],value);
+    assert.ok(dialog.title && dialog.confirm && dialog.decline);
+    const before=p.getState();
+    const declined=await call(name,a,async()=>false);
+    assert.equal(declined.status,"cancelled");assert.deepEqual(p.getState(),before);
+    const approved=await call(name,a,async()=>true);
+    assert.equal(approved.status,"succeeded");assert.equal(approved.result.ok,true);
+  }
+  await exercise("add_scholarship",args(p),{Title:"Harborlight Study Award"});
+  const id=p.saved[0].id;
+  await exercise("mark_document_ready",{id,index:0,ready:true},{
+    Scholarship:"Harborlight Study Award",Document:"Transcript",Ready:"Yes"
+  });
+  assert.equal(p.saved[0].documents[0].ready,true);
+  await exercise("set_deadline",{id,date:"2027-05-01",quote:"Updated deadline: 2027-05-01"},{
+    Scholarship:"Harborlight Study Award",Deadline:"2027-05-01",Quote:"Updated deadline: 2027-05-01"
+  });
+  assert.equal(p.saved[0].deadline.date,"2027-05-01");
+});
 test("profile and saved items persist and clear only the site key",()=>{
   const data=new Map([["other","keep"]]);
   const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
