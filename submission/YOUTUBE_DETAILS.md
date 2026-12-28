@@ -3,6 +3,9 @@
 Title
 Scholarship Scout | Quote-grounded scholarship reviews
 
+Published video
+https://youtu.be/liuR2SXcXLs
+
 Description
 Scholarship Scout helps students compare a scholarship posting with their country, course and year. See a matching rule, a failed rule and unknown requirements alongside the original lines. Save a review and track documents in your browser.
 

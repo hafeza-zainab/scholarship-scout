@@ -132,3 +132,25 @@ The server opened on port 8080. The checker exited 0 with **PASS**, including th
 9. Use the same posting and profile through the assistant. Open **AI model settings** and choose a provider with your own key. Review the privacy notice before sending. Ask the assistant to extract and check the requirements, then compare its quotes, verdicts, deadline and documents against the original. Record errors and any failed requests. This live test remains unverified.
 10. Delete the saved model setup in advanced settings and close the tab afterward. Stop the server with Ctrl+C. Run `node --test tests/*.test.mjs` for the scripted checks.
 11. To repeat conformance, use a second PowerShell window in the project folder and run `node C:\dev\agentic-web\conformance\check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only`.
+## Publication and submission
+
+- GitHub public repository created and pushed to [main](https://github.com/hafeza-zainab/scholarship-scout).
+- Render static site deployed at [Scholarship Scout](https://scholarship-scout.onrender.com). Render reported a successful build and live deployment.
+- The hosted sample was checked with Canada and History and a blank year. The page showed Matches, Does not match and Unknown with the corresponding quotes. The assistant reported five website actions connected and requested an AI key. No live model request was made.
+- [Public demo video](https://youtu.be/liuR2SXcXLs) published with a custom thumbnail, title, description and tags. YouTube reported processing complete and no issues in its checks. The 70-second demo uses synthetic narration and includes real page screenshots.
+- [Devpost draft](https://devpost.com/submit-to/32026-open-agentic-web-challenge/manage/submissions/1370292-scholarship-scout/finalization) contains the overview, story, live site, video link and website screenshot. Devpost showed 4/5 steps done. The project remains a draft. The employee disclosure must be answered by the team before final submission.
+- Hosted agent conformance and live AI remain unverified. The requested hosting header configuration remains unimplemented.
+
+### Publication commands and results
+
+| Command or operation | Result |
+| --- | --- |
+| `python scripts/create_demo.py` | Initial Windows speech attempt failed. The script was changed to use FFmpeg's local flite voice. A temporary-path issue was corrected and the final run succeeded. |
+| `ffprobe -v error -show_entries format=duration,size:stream=codec_name,codec_type,width,height -of json submission/scholarship-scout-demo.mp4` | H.264 1280×720 video, AAC audio, 69.79 seconds, 1,143,945 bytes. |
+| `git add ...; git commit -m "Prepare Render static deployment and narrated demo"; git remote add origin ...; git push -u origin HEAD:main` | Initial sandbox attempt was denied access to Git metadata. Approved retry succeeded at commit `ae3d6b7` and pushed to main. |
+| Render static site build `node scripts/package.mjs` | Render logged 16 packaged entries and a successful live deploy. |
+| YouTube Studio upload and publish | Video published, custom thumbnail selected, processing complete and checks reported no issues. |
+| `node --test tests/*.test.mjs` | 27 passed, 0 failed in the publication follow-up. |
+| `node C:\\dev\\agentic-web\\skills\\agentify-website\\scripts\\build_network.mjs scholarship_scout.hocon --manifest agent-manifest.json --check` | Passed, generated files up to date. |
+| Devpost draft update | Saved the project story, demo and site links, and the approved sample screenshot. Devpost showed 4/5 steps done. |
+
