@@ -61,7 +61,7 @@ export class AssistantMount {
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the page directly.";
+      status.textContent = "The assistant could not load. Reload the page or use Check posting without AI.";
       console.error("Assistant startup failed", error);
       return null;
     }

@@ -39,7 +39,7 @@ export class ScoutPage {
   loadSample() { return this.setText(sample); }
   checkEligibility(criteria) { return checkEligibility(this.profile,this.text,criteria); }
   analyze() {
-    if (!this.text.trim()) return fail("Paste a posting first.");
+    if (!this.text.trim()) return fail("Paste a posting or load the sample, then check again.");
     const extracted=extractPosting(this.text);
     const check=this.checkEligibility(extracted.criteria);
     if (!check.ok) return check;
@@ -175,7 +175,10 @@ if (typeof document!=="undefined") {
   for(const f of fields) $(f).addEventListener("input",e=>App.page.setProfile(f,e.target.value));
   $("posting").addEventListener("input",e=>App.page.setText(e.target.value));
   $("sample").onclick=()=>{App.page.loadSample();$("scholarship-title").value="";status("Fictional sample loaded.");};
-  $("analyze").onclick=()=>{const r=App.page.analyze();status(r.ok?"Posting checked.":r.reason);};
+  $("analyze").onclick=()=>{const r=App.page.analyze();
+    const missing=fields.filter(f=>!App.page.profile[f].trim());
+    status(!r.ok?r.reason:missing.length?"Posting checked. Add "+missing.join(", ")+" to compare those fields.":"Posting checked.");
+  };
   $("clear").onclick=async()=>{if(await confirmDetails("Clear Scholarship Scout data?",{Destination:"This browser",Data:"Profile, posting and saved scholarships"})){
     App.page.clearData();$("scholarship-title").value="";status("Site data cleared.");
   }};

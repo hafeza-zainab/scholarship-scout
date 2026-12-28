@@ -50,7 +50,7 @@ export function checkEligibility(profile, text, criteria = []) {
   for (const c of criteria) {
     if (!c || ![...fields,"other"].includes(c.field) || !["allowed","excluded"].includes(c.rule) ||
         !Array.isArray(c.values) || c.values.some(v => typeof v !== "string" || !v.trim()) ||
-        !hasQuote(text,c.quote)) return fail("A criterion is invalid or its quote is absent from the posting.");
+        !hasQuote(text,c.quote)) return fail("A rule or quote could not be verified. Copy the complete line from the posting and try again.");
     const value = fold(profile?.[c.field]);
     const values = c.values.map(fold);
     const fullLine=postingUnits(text).some(line=>normalized(line)===normalized(c.quote));
