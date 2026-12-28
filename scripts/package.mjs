@@ -9,11 +9,12 @@ if ((await readdir(destination)).length) {
   process.exit(1);
 }
 const publicFiles=[
-  "index.html","styles.css","assistant.css","script.js","scout.js","site.js","site-actions.js",
+  "index.html","styles.css","assistant.css","script.js","scout.js","site.js","site-actions.js","LICENSE",
   "agent-manifest.json","agent-mcp.json","links.json","scholarship_scout.network.json",
-  ".well-known","bridge","runtime"
+  ".well-known","bridge","runtime","quote-check/index.js"
 ];
 for(const file of publicFiles) {
+  await mkdir(path.dirname(path.join(destination,file)),{recursive:true});
   await cp(path.join(root,file),path.join(destination,file),{
     recursive:true,filter:source=>!source.toLowerCase().endsWith(".md")
   });
