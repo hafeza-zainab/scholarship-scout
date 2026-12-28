@@ -42,10 +42,21 @@ Paths below use the project folder as the working directory. The external skill 
 
 No push was run.
 
+## Conformance retry
+
+The starter server resolved the earlier cross-origin failure. No site code changed for this retry.
+
+```powershell
+node C:\dev\agentic-web\skills\agentify-website\scripts\serve_site.mjs . --port 8080
+node C:\dev\agentic-web\conformance\check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only
+```
+
+The server opened on port 8080. The checker exited 0 with **PASS**, including the page phase. It made eight scripted model requests and called the eligibility tool. P2 was INFO because no real model was called. P4 was INFO because the scripted irreversible calls returned errors before confirmation could be observed. Local HTTP produced the expected HTTPS warning. The server was stopped after the check.
+
 ## Limitations and unverified work
 
 - The requested strict CSP and Cloudflare `_headers` configuration were not supplied under the applicable restrictions. Hosting is incomplete. The local conformance check failed on the missing cross-origin headers.
-- The conformance browser phase did not run after the file failure. The separate browser test covered the sample and save flow.
+- The initial conformance browser phase did not run after the file failure. The starter-server retry passed the scripted page phase. It did not establish that irreversible confirmation dialogs or a real model work.
 - No live provider key, provider sign-in, live model conversation or production deployment was tested.
 - Offline extraction covers labelled lines and a small set of explicit prose forms. Other wording needs review. The supplied runtime handles assistant rendering and model settings.
 - Mobile layout and keyboard accessibility were designed but were not exhaustively tested.
@@ -53,11 +64,13 @@ No push was run.
 ## Browser test tomorrow
 
 1. Open PowerShell in `C:\\dev\\scholarship-scout`.
-2. Run `python -m http.server 8080 --bind 127.0.0.1`.
+2. Run `node C:\dev\agentic-web\skills\agentify-website\scripts\serve_site.mjs . --port 8080`. Keep this window open.
 3. Open `http://127.0.0.1:8080/` in a browser.
 4. Enter country Canada and course History. Leave year blank. Select **Load sample posting**, then **Check posting**.
 5. Verify the country Matches, course Does not match, and year and other requirement are Unknown. Read the quotes and check the deadline and documents.
 6. Select **Save scholarship**, inspect the destination and details, then confirm. Open a document checkbox and review its confirmation. Expand **Update deadline** and try the quoted sample date.
 7. Reload to check the profile and saved card. Use **Clear my data** only if you intend to remove the Scout data in that browser.
-8. If you want a live assistant trial, open **AI model settings** and choose a provider with your own key. Review the privacy notice before sending a request. Delete the saved setup in advanced settings and close the tab afterward.
-9. Stop the server with Ctrl+C. Run `node --test tests/*.test.mjs` for the scripted checks.
+8. Paste a real scholarship posting written in ordinary paragraphs. Keep AI unused. Compare every verdict and quote with the original posting and your profile. Record any incorrect verdict, especially a wrong Matches. Unknown is acceptable when the wording cannot be interpreted reliably.
+9. Use the same posting and profile through the assistant. Open **AI model settings** and choose a provider with your own key. Review the privacy notice before sending. Ask the assistant to extract and check the requirements, then compare its quotes, verdicts, deadline and documents against the original. Record errors and any failed requests. This live test remains unverified.
+10. Delete the saved model setup in advanced settings and close the tab afterward. Stop the server with Ctrl+C. Run `node --test tests/*.test.mjs` for the scripted checks.
+11. To repeat conformance, use a second PowerShell window in the project folder and run `node C:\dev\agentic-web\conformance\check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only`.
