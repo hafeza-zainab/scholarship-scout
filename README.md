@@ -4,15 +4,20 @@ Scholarship Scout helps students compare a pasted posting with a country, course
 
 ## Run locally
 
-From this folder, with Python and Node.js 22 or newer installed, run
+From this folder, with Node.js 22 or newer and the starter kit available, run
 
 ```powershell
-python -m http.server 8080 --bind 127.0.0.1
+node C:\dev\agentic-web\skills\agentify-website\scripts\serve_site.mjs . --port 8080
 ```
 
 Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Enter a profile, paste a posting or load the fictional sample, then select **Check posting**. Save a review after checking the confirmation. A saved card lets you update the checklist and quoted deadline.
 
 Run automated tests with `node --test tests/*.test.mjs`. No package installation or model key is needed for these tests.
+
+Run the independent checker tests with `node --test quote-check/quote-check.test.mjs`.
+Run `node scripts/package.mjs` to package the public files into an empty
+`dist` directory. Move an existing package aside before rebuilding. The package
+does not contain the requested hosting header configuration. See `PROGRESS.md`.
 
 ## Assistant and privacy
 

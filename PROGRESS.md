@@ -1,5 +1,63 @@
 # Progress
 
+## Current task run
+
+The initial Git status was clean. Created local tag `stage1-pass` at
+`06108d2`. No push, deployment, account creation or real model call was run.
+
+| Task | Status | Result |
+| --- | --- | --- |
+| 1 | Done | Complete quoted rule forms are checked. Partial values, unsupported conditions and conflicting rules return Unknown. Tests passed. Commit `0eadb08`. |
+| 2 | Done | Added 12 fictional paragraph fixtures with expected verdicts, dates and documents. Extended sentence extraction. Tests passed. Commit `6866fdd`. |
+| 3 | Done | Scripted confirmation and decline tests cover all three irreversible actions. Checked readable dialog details and unchanged state on decline. Commit `ddb55e1`. |
+| 4 | Done | Added next steps for missing inputs and unverified quotes. Tested missing-key and provider-error messages using local stand-ins. Commit `c20e482`. |
+| 5 | Done | Added three-step navigation, responsive quote rows and reduced-motion styles. Browser inspected at 360px; Tab showed visible focus. Commit `e128bf9`. |
+| 6 | Skipped | The requested security-header configuration is outside the applicable restrictions. No `_headers` or CSP was added, and no header-violation console check was performed. No workaround was used. |
+| 7 | Partly done | The packaging script copies an explicit public file list into `dist`. Conformance passed against the packaged site served by the starter server. The requested `_headers` is absent because task 6 was skipped. Commit `1f58042`. |
+| 8 | Done | Extracted `quote-check` with its README, example and independent test. Added MIT license. Commit `7f18efd`. |
+| 9 | Done | Saved actual browser JPEGs in `submission` for results, confirmation and 360px view. Checked file sizes and JPEG signatures. Commit `cee877a`. |
+| 10 | Done | Added Devpost copy and a 95-second video script. Both mark live AI unverified and leave the requested TODOs. |
+
+### Verification for this run
+
+After each site-changing task, the following commands were run. Each exited 0.
+
+```powershell
+node --test tests/*.test.mjs
+node C:\dev\agentic-web\skills\agentify-website\scripts\build_network.mjs scholarship_scout.hocon --manifest agent-manifest.json --check
+node C:\dev\agentic-web\conformance\check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only
+```
+
+The test counts after tasks 1, 2, 3 and 4 were 12, 24, 25 and 27. Later runs
+also passed 27 tests. The build check reported generated files up to date.
+Scripted conformance returned PASS. P2 remained INFO for live model testing
+and P4 remained INFO because its invalid calls were refused.
+
+The local server command was
+`node C:\dev\agentic-web\skills\agentify-website\scripts\serve_site.mjs . --port 8080`
+for tasks 1–5 and
+`node C:\dev\agentic-web\skills\agentify-website\scripts\serve_site.mjs dist --port 8080`
+for packaged verification. Both started successfully.
+
+`node scripts/package.mjs` produced the package. After extracting the
+checker, the generated `dist` was rebuilt and rechecked.
+`node quote-check/example.mjs` printed Matches and two Unknown verdicts.
+`node --test quote-check/quote-check.test.mjs` passed its one test.
+
+### Remaining checks
+
+Live provider calls and deployment remain unverified. The rule grammar is
+intentionally narrow. It cannot establish correctness for arbitrary prose.
+The package lacks the requested hosting header file. Browser testing covered
+the sample, save dialog, 360px view and one keyboard focus transition.
+
+### Short test list
+
+1. Start the starter server as shown below and load the sample with Canada and History.
+2. Compare each verdict and quote. Try a paragraph containing an exception or range and look for Unknown.
+3. Cancel a save, then confirm it. Review the checklist and deadline dialogs.
+4. Run the scripted checks above. A live provider trial remains a separate, unverified step.
+
 ## Built
 
 1. Shared page state, local profile and saved reviews, quote-based verdicts, offline extraction, dates and document checklists.
@@ -55,7 +113,7 @@ The server opened on port 8080. The checker exited 0 with **PASS**, including th
 
 ## Limitations and unverified work
 
-- The requested strict CSP and Cloudflare `_headers` configuration were not supplied under the applicable restrictions. Hosting is incomplete. The local conformance check failed on the missing cross-origin headers.
+- The requested strict CSP and Cloudflare `_headers` configuration were not supplied under the applicable restrictions. Hosting is incomplete. The earlier Python-server check failed on missing cross-origin headers. The starter-server retry passed.
 - The initial conformance browser phase did not run after the file failure. The starter-server retry passed the scripted page phase. It did not establish that irreversible confirmation dialogs or a real model work.
 - No live provider key, provider sign-in, live model conversation or production deployment was tested.
 - Offline extraction covers labelled lines and a small set of explicit prose forms. Other wording needs review. The supplied runtime handles assistant rendering and model settings.
