@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: scholarship-scout
+    runtime: static
+    buildCommand: node scripts/package.mjs
+    staticPublishPath: ./dist
