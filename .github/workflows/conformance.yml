@@ -1,0 +1,14 @@
+name: hosted-conformance
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          git clone https://github.com/cognizant-ai-labs/agentic-web.git
+          cd agentic-web
+          git checkout a5efcf5
+          node conformance/check_site.mjs https://scholarship-scout.onrender.com/ --scripted-only
