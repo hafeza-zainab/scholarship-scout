@@ -51,6 +51,9 @@ export class ScoutPage {
     if (name==="add_scholarship") {
       if (!Number.isInteger(a.expectedVersion) || a.expectedVersion!==this.version) return fail("The posting or profile changed. Check it again.");
       if (!this.text.trim() || typeof a.title!=="string" || !a.title.trim() || a.title.length>160) return fail("Provide a scholarship title and posting.");
+      const normalize=value=>value.replace(/\s+/g," ").trim().toLocaleLowerCase();
+      if (this.saved.some(item=>normalize(item.title)===normalize(a.title) && normalize(item.text)===normalize(this.text)))
+        return fail("This scholarship is already saved.");
       const checked=this.checkEligibility(a.criteria);
       if (!checked.ok) return checked;
       const meta=validateMetadata(this.text,a.deadline??null,a.documents??[]);

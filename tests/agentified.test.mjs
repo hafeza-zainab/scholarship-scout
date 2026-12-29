@@ -84,6 +84,30 @@ test("saved actions validate IDs, indices and quoted deadlines",()=>{
   assert.equal(p.setDeadline({id:item.id,...aDeadline(p)}).ok,true);
 });
 function aDeadline(p){return p.result.deadline;}
+test("duplicate scholarship is refused before confirmation, but same title with a different posting saves",async()=>{
+  const p=setup(),a=args(p);
+  assert.equal(p.addScholarship(a).ok,true);
+  const duplicateText=p.text.replace(/\s+/g,"  ").trim();
+  p.setText(duplicateText);p.analyze();
+  const duplicateArgs=args(p);
+  duplicateArgs.title="  Harborlight   Study Award  ";
+  assert.equal(p.checkAction("add_scholarship",duplicateArgs).reason,"This scholarship is already saved.");
+  if (!duplicateArgs.deadline) delete duplicateArgs.deadline;
+  let dialogs=0;
+  await assert.rejects(()=>call("add_scholarship",duplicateArgs,async items=>{
+    const content=AssistantMount.dialogContent(items[0]);
+    if (content.refusal) throw new Error(content.refusal);
+    dialogs++;return true;
+  }),/This scholarship is already saved\./);
+  assert.equal(dialogs,0);
+  assert.equal(p.saved.length,1);
+  p.setText(sample+"\nAdditional paragraph: this is a different posting.");p.analyze();
+  const distinctArgs=args(p);
+  if (!distinctArgs.deadline) delete distinctArgs.deadline;
+  const distinct=await call("add_scholarship",distinctArgs,async()=>true);
+  assert.equal(distinct.status,"succeeded");
+  assert.equal(p.saved.length,2);
+});
 test("confirmation details and refusal share the page check",()=>{
   const p=setup(),a=args(p);
   assert.equal(AssistantMount.reviewDetails("add_scholarship",a).Destination,"Saved in this browser");
