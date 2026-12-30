@@ -1,6 +1,6 @@
 # Scholarship Scout
 
-[Live site](https://scholarship-scout.onrender.com) · [Demo video](https://youtu.be/UJytOdmmfi0)
+[Live site](https://scholarship-scout.onrender.com) · [Demo video](https://youtu.be/pt4NUpDGkOs)
 
 Scholarship Scout helps students compare a pasted posting with a country, course and year profile. It shows code-computed verdicts with the posting quotes, and saves reviews, deadlines and document checklists in the current browser. Read each quote and confirm requirements with the scholarship provider. The site does not determine eligibility or submit applications.
 
